@@ -30,9 +30,9 @@ spec:
     keepHistory: false
 
   values:
-
     initContainers:
-      - # Generate kubeconfig file. Can be removed when https://github.com/kubernetes-sigs/headlamp/issues/1826 is resolved
+      - name: create-kubeconfig
+        image: alpine/kubectl:1.38.0
         command:
           - /bin/sh
           - "-c"
@@ -49,9 +49,7 @@ spec:
           - name: KUBERNETES_SERVICE_PORT
             value: "6443"
           - name: KUBECONFIG
-            value: /home/headlamp/.config/Headlamp/kubeconfigs/config
-        image: alpine/kubectl:1.38.0
-        name: create-kubeconfig
+            value: /tmp/.config/Headlamp/kubeconfigs/config
         securityContext:
           capabilities:
             drop:
@@ -62,17 +60,19 @@ spec:
           runAsNonRoot: true
           runAsUser: 100
         volumeMounts:
-          - mountPath: /home/headlamp/.config/Headlamp/kubeconfigs
+          - mountPath: /tmp/.config/Headlamp/kubeconfigs
             name: kubeconfig
             readOnly: false
-  
+
     volumes:
       - name: kubeconfig
         emptyDir: {}
+
     volumeMounts:
-      - mountPath: /home/headlamp/.config/Headlamp/kubeconfigs
+      - mountPath: /tmp/.config/Headlamp/kubeconfigs
         name: kubeconfig
         readOnly: true
+
 
     config:
       watchPlugins: true
